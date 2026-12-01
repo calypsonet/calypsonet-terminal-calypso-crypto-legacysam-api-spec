@@ -178,8 +178,15 @@ package "transaction" as transaction {
 
     class "LegacyCardCertificateComputationData" as LegacyCardCertificateComputationData <<data>> <<green>> {
         +val cardPublicKey: ByteArray
-        +val startDate: LocalDate
-        +val endDate: LocalDate
+
+        +<color:blue>val startYear: Int
+        +<color:blue>val startMonth: Int
+        +<color:blue>val startDay: Int
+
+        +<color:blue>val endYear: Int
+        +<color:blue>val endMonth: Int
+        +<color:blue>val endDay: Int
+
         +val cardAid: ByteArray
         +val cardSerialNumber: ByteArray
         +val cardStartupInfo: ByteArray

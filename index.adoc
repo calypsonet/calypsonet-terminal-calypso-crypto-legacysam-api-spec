@@ -249,7 +249,6 @@ semantic intent rather than the syntactic form.
 | `Byte`           | Signed 8-bit value.                                                                 | `byte`, `i8`.
 | `Int`            | Signed 32-bit integer.                                                              | `int`, `Int32`, `i32`.
 | `ByteArray`      | Ordered sequence of octets.                                                         | `byte[]`, `[u8]`, `bytes`.
-| `LocalDate`      | Calendar date without a time-of-day or timezone.                                    | `LocalDate`, `Date`, `NaiveDate`.
 | `Map<K,V>`       | Associative array binding keys of type `K` to values of type `V`.                   | `Map<K,V>`, `Dictionary<K,V>`, `HashMap<K,V>`.
 | `Any`            | Value of any type, root of the type hierarchy.                                      | `Object`, `Any`, `object`, `Box<dyn Any>`.
 | `T?`             | Nullable value: either a `T` value or `null`.                                       | `Integer`/`Byte` (boxed), `Optional<T>`, `T?`, `Option<T>`.
@@ -646,17 +645,41 @@ include::uml/class-diagram.puml[Terminal Calypso Crypto Legacy SAM API class dia
 | 0.5
 | 64-byte public key of the target card, on the secp256r1 curve.
 
-| `startDate`
-| `LocalDate`
+| `startYear`
+| `Int`
 | --
 | 0.5
-| Date from which the certificate is valid.
+| Year of the date from which the certificate is valid, four digits.
 
-| `endDate`
-| `LocalDate`
+| `startMonth`
+| `Int`
 | --
 | 0.5
-| Date after which the certificate is no longer valid.
+| Month of the date from which the certificate is valid, in `[1..12]`.
+
+| `startDay`
+| `Int`
+| --
+| 0.5
+| Day of the date from which the certificate is valid, in `[1..31]` and valid for that month and year.
+
+| `endYear`
+| `Int`
+| --
+| 0.5
+| Year of the date after which the certificate is no longer valid, four digits.
+
+| `endMonth`
+| `Int`
+| --
+| 0.5
+| Month of the date after which the certificate is no longer valid, in `[1..12]`.
+
+| `endDay`
+| `Int`
+| --
+| 0.5
+| Day of the date after which the certificate is no longer valid, in `[1..31]` and valid for that month and year.
 
 | `cardAid`
 | `ByteArray`
@@ -1683,7 +1706,10 @@ As a *dynamic view* of the SAM image, a `LegacySam` is updated after every succe
 `{nbsp}{nbsp}{nbsp}{nbsp}sam: LegacySam` +
 `) -> SymmetricCryptoCardTransactionManagerFactory`
 | Since          | 0.3
-| Description    | Returns a new factory of <<ref_cna_tccs,CNA-TCCS-API>> `SymmetricCryptoCardTransactionManager` to be used to secure a Calypso card transaction with the supplied legacy SAM.
+| Description    | Returns a new `SymmetricCryptoCardTransactionManagerFactory` (<<ref_cna_tcc,CNA-TCC-API>>) backed by the supplied
+  legacy SAM, to be used to secure a Calypso card transaction with symmetric keys. That marker declares no operation:
+  its content is the <<ref_cna_tccs,CNA-TCCS-API>> `SymmetricCryptoCardTransactionManagerFactorySpi`, which the returned object
+  therefore also implements.
 | Parameters
 | `samReader` (`CardReader` (<<ref_cna_tr,CNA-TR-API>>)) -- the reader to use to communicate with the SAM. +
   `sam` (<<type_LegacySam,`LegacySam`>>)       -- the associated control SAM to be used with the card transaction.
