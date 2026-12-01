@@ -250,7 +250,7 @@ semantic intent rather than the syntactic form.
 | `Int`            | Signed 32-bit integer.                                                              | `int`, `Int32`, `i32`.
 | `ByteArray`      | Ordered sequence of octets.                                                         | `byte[]`, `[u8]`, `bytes`.
 | `LocalDate`      | Calendar date without a time-of-day or timezone.                                    | `LocalDate`, `Date`, `NaiveDate`.
-| `SortedMap<K,V>` | Associative array sorted by key.                                                    | `SortedMap<K,V>`, `BTreeMap<K,V>`.
+| `Map<K,V>`       | Associative array binding keys of type `K` to values of type `V`.                   | `Map<K,V>`, `Dictionary<K,V>`, `HashMap<K,V>`.
 | `Any`            | Value of any type, root of the type hierarchy.                                      | `Object`, `Any`, `object`, `Box<dyn Any>`.
 | `T?`             | Nullable value: either a `T` value or `null`.                                       | `Integer`/`Byte` (boxed), `Optional<T>`, `T?`, `Option<T>`.
 | `null`           | Absence of value, the alternative held by a nullable type.                          | `null`, `nil`, `None`.
@@ -617,7 +617,7 @@ include::uml/class-diagram.puml[Terminal Calypso Crypto Legacy SAM API class dia
 | Key algorithm identifier byte.
 
 | `parameterValues`
-| `SortedMap<Int, Byte>`
+| `Map<Int, Byte>`
 | --
 | 0.7
 | Value of each parameter, indexed by parameter number. Contains one entry for every parameter number in range
@@ -1238,10 +1238,10 @@ As a *dynamic view* of the SAM image, a `LegacySam` is updated after every succe
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `getCounterCeilings() -> SortedMap<Int, Int>`
+| Signature      | `getCounterCeilings() -> Map<Int, Int>`
 | Since          | 0.1
 | Description    | Returns the known ceiling values, keyed by ceiling number.
-| Returns        | A `SortedMap<Int, Int>`; empty if no ceiling is known.
+| Returns        | A `Map<Int, Int>`; empty if no ceiling is known.
 | Pre-conditions | None.
 | Errors         | None.
 | See also       | <<op_LegacySamSelectionExtension_prepareReadAllCountersStatus,`LegacySamSelectionExtension.prepareReadAllCountersStatus`>>
@@ -1252,10 +1252,10 @@ As a *dynamic view* of the SAM image, a `LegacySam` is updated after every succe
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `getCounterIncrementAccesses() -> SortedMap<Int, CounterIncrementAccess>`
+| Signature      | `getCounterIncrementAccesses() -> Map<Int, CounterIncrementAccess>`
 | Since          | 2.0
 | Description    | Returns the known increment-access modes, keyed by counter number.
-| Returns        | A `SortedMap<Int, CounterIncrementAccess>`; empty if no mode is known.
+| Returns        | A `Map<Int, CounterIncrementAccess>`; empty if no mode is known.
 | Pre-conditions | None.
 | Errors         | None.
 | See also       | <<op_LegacySamSelectionExtension_prepareReadCounterStatus,`LegacySamSelectionExtension.prepareReadCounterStatus`>>
@@ -1266,10 +1266,10 @@ As a *dynamic view* of the SAM image, a `LegacySam` is updated after every succe
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `getCounters() -> SortedMap<Int, Int>`
+| Signature      | `getCounters() -> Map<Int, Int>`
 | Since          | 0.1
 | Description    | Returns the values of the known counters, keyed by counter number.
-| Returns        | A `SortedMap<Int, Int>`; empty if no counter is known.
+| Returns        | A `Map<Int, Int>`; empty if no counter is known.
 | Pre-conditions | None.
 | Errors         | None.
 | See also       | <<op_LegacySamSelectionExtension_prepareReadAllCountersStatus,`LegacySamSelectionExtension.prepareReadAllCountersStatus`>>

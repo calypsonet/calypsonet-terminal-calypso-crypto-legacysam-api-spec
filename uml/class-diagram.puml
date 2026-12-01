@@ -275,9 +275,9 @@ package "sam" as sam {
         +getSoftwareVersion() → Byte
         +getSoftwareRevision() → Byte
 
-        +getCounters() → SortedMap<Int, Int>
-        +getCounterCeilings() → SortedMap<Int, Int>
-        +<color:blue>getCounterIncrementAccesses() → SortedMap<Int, CounterIncrementAccess>
+        +getCounters() → Map<Int, Int>
+        +getCounterCeilings() → Map<Int, Int>
+        +<color:blue>getCounterIncrementAccesses() → Map<Int, CounterIncrementAccess>
 
         +getCaCertificate() → ByteArray?
 
@@ -301,7 +301,7 @@ package "sam" as sam {
         +val kif: Byte
         +val kvc: Byte
         +val algorithm: Byte
-        +val parameterValues: SortedMap<Int, Byte>
+        +val parameterValues: Map<Int, Byte>
     }
     enum "<color:blue>LegacySamProductType" as LegacySamProductType <<green>> {
         +SAM_C1
