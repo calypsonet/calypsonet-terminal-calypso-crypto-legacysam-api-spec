@@ -11,7 +11,7 @@ versions:
     files:
       diagram:
         name: "261028-SP-CNATerminalAPI-CalypsoCryptoLegacySAM_v2.0.0-SNAPSHOT-class-diagram.svg"
-        size: "145 kB"
+        size: "146 kB"
       html:
         name: "261028-SP-CNATerminalAPI-CalypsoCryptoLegacySAM_v2.0.0-SNAPSHOT.html"
         size: "1.7 MB"
