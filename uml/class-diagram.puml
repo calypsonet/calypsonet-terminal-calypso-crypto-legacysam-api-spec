@@ -210,7 +210,7 @@ package "transaction" as transaction {
 
         +val samTraceabilityMode: SamTraceabilityMode? = null
         +val traceabilityOffset: Int = 0
-        +val busyMode: Boolean = true
+        +val isBusyModeEnabled: Boolean = true
     }
     enum "SamTraceabilityMode" as SamTraceabilityMode <<green>> {
         +FULL_SERIAL_NUMBER
@@ -235,7 +235,7 @@ package "transaction" as transaction {
         +val samTraceabilityMode: SamTraceabilityMode? = null
         +val traceabilityOffset: Int = 0
         +val samRevocationService: LegacySamRevocationServiceSpi? = null
-        +val busyMode: Boolean = true
+        +val isBusyModeEnabled: Boolean = true
     }
 
     ' Errors
