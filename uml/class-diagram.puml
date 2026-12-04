@@ -277,7 +277,7 @@ package "sam" as sam {
         +getSerialNumber() → ByteArray
         +getPlatform() → Byte
         +getApplicationType() → Byte
-        +getApplicationSubType() → Byte
+        +<color:blue>getApplicationSubtype() → Byte
         +getSoftwareIssuer() → Byte
         +getSoftwareVersion() → Byte
         +getSoftwareRevision() → Byte

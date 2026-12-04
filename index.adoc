@@ -1201,12 +1201,12 @@ when the selection extension was a <<type_LegacySamSelectionExtension,`LegacySam
 As a *dynamic view* of the SAM image, a `LegacySam` is updated after every successful command processed by a
 *synchronous* transaction manager; *asynchronous* write managers do not update the local `LegacySam`.
 
-[[op_LegacySam_getApplicationSubType]]
-===== Get Application Sub Type
+[[op_LegacySam_getApplicationSubtype]]
+===== Get Application Subtype
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `getApplicationSubType() -> Byte`
+| Signature      | `getApplicationSubtype() -> Byte`
 | Since          | 0.1
 | Description    | Returns the application subtype byte.
 | Returns        | A `Byte` value.
