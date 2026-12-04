@@ -238,6 +238,18 @@ as-is in the UML class diagram (<<sec_class_diagram>>).
 A name denoting a Boolean states a predicate, never a noun: `is...` for a state or a quality of the subject,
 `has...` for the presence of something, and `should...` for an instruction given to the implementation.
 
+A predicate that answers for a capability distinguishes two questions: `...Supported` states a capability
+that the product or the application declares, while `...Available` states that the capability can be used in
+the present context.
+
+An accessor names what it gives, and never carries a `get` prefix: a parameterless one is a property, and a
+parameterised one is an operation whose name states what it returns. An operation that is not an accessor
+names its act.
+
+An SPI type of a public API carries no `Spi` suffix: its namespace and its name already state the role. The
+suffix is reserved for the internal and contract APIs, where it distinguishes the side one implements from
+the side one calls.
+
 ==== Data types
 
 The following type names, whose notation is inspired by the Kotlin language, are used in operation signatures
@@ -295,6 +307,18 @@ Each operation defined in this document is described by a table of the form:
 | Errors         | A list of error conditions a correct caller must handle, each mapped to a specific error type.
 | See also       | Cross-references to related operations or types, each a hyperlink to the corresponding table. Present only when applicable.
 |===
+
+==== Presentation order
+
+Within a `===` section, types are presented in the alphabetical order of their names.
+
+Within a type, the order follows the form of the presentation:
+
+* *properties* are presented in a single table, in the order of the UML class diagram
+  (<<sec_class_diagram>>), grouped by subject. A table is read as a whole, so the grouping is what informs the
+  reader, and the diagram and this document therefore present the same members in the same order;
+* *operations* are presented each in its own section, in the alphabetical order of their names, a run of
+  sections being navigated by scrolling rather than taken in at a glance.
 
 ==== Operation contracts
 
@@ -864,11 +888,11 @@ include::uml/class-diagram.puml[Terminal Calypso Crypto Legacy SAM API class dia
 | Bit offset at which the traceability information is inserted in the data to sign. Relevant only when
   `samTraceabilityMode` is set.
 
-| `samRevocationService`
-| <<type_LegacySamRevocationServiceSpi,`LegacySamRevocationServiceSpi`>>?
+| `samRevocationStatusProvider`
+| <<type_LegacySamRevocationStatusProvider,`LegacySamRevocationStatusProvider`>>?
 | `null`
 | 0.1
-| Service used to check the revocation status of the signing SAM. `null` skips the check.
+| Provider consulted to obtain the revocation status of the signing SAM. `null` skips the check.
 
 | `isBusyModeEnabled`
 | `Boolean`
@@ -953,8 +977,8 @@ include::uml/class-diagram.puml[Terminal Calypso Crypto Legacy SAM API class dia
 | Description
 a| Schedules the execution of a *Data Cipher* or *PSO Compute Signature* command in the context of a Calypso card
 transaction. Once processed, the signature is available in the <<type_LegacySam,`LegacySam`>> through
-<<op_LegacySam_getSignature,`getSignature`>> called with `commandId`, and, for a traceable computation, the
-signed data through <<op_LegacySam_getSignedData,`getSignedData`>>.
+<<op_LegacySam_signature,`signature`>> called with `commandId`, and, for a traceable computation, the
+signed data through <<op_LegacySam_signedData,`signedData`>>.
 
 The signature serves many purposes, for example:
 
@@ -1046,7 +1070,7 @@ The signature serves many purposes, for example:
 | Description
 | Schedules the execution of a *PSO Compute Certificate* command. Once processed, the certificate is
   available in the <<type_LegacySam,`LegacySam`>> through
-  <<op_LegacySam_getComputedCardCertificate,`getComputedCardCertificate`>> called with `commandId`.
+  <<op_LegacySam_computedCardCertificate,`computedCardCertificate`>> called with `commandId`.
 | Parameters
 | `commandId` -- the application-supplied identifier of this command. +
   `data` (<<type_LegacyCardCertificateComputationData,`LegacyCardCertificateComputationData`>>) -- the computation criteria.
@@ -1054,7 +1078,7 @@ The signature serves many purposes, for example:
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors         | None.
 | See also       | <<type_LegacyCardCertificateComputationData,`LegacyCardCertificateComputationData`>> +
-                   <<op_LegacySam_getComputedCardCertificate,`LegacySam.getComputedCardCertificate`>>
+                   <<op_LegacySam_computedCardCertificate,`LegacySam.computedCardCertificate`>>
 |===
 
 [[op_FreeTransactionManager_prepareComputeSignature]]
@@ -1070,9 +1094,9 @@ The signature serves many purposes, for example:
 | Since          | 0.1
 | Description
 a| Schedules the execution of a *Data Cipher* or *PSO Compute Signature* command. Once processed, the signature
-is available in the <<type_LegacySam,`LegacySam`>> through <<op_LegacySam_getSignature,`getSignature`>> called
+is available in the <<type_LegacySam,`LegacySam`>> through <<op_LegacySam_signature,`signature`>> called
 with `commandId`, and, for a traceable computation, the signed data through
-<<op_LegacySam_getSignedData,`getSignedData`>>.
+<<op_LegacySam_signedData,`signedData`>>.
 
 The signature serves many purposes, for example:
 
@@ -1093,7 +1117,7 @@ The signature serves many purposes, for example:
 | See also       | <<type_SignatureComputationData,`SignatureComputationData`>> +
                    <<type_BasicSignatureComputationData,`BasicSignatureComputationData`>> +
                    <<type_TraceableSignatureComputationData,`TraceableSignatureComputationData`>> +
-                   <<op_LegacySam_getSignature,`LegacySam.getSignature`>>
+                   <<op_LegacySam_signature,`LegacySam.signature`>>
 |===
 
 [[op_FreeTransactionManager_prepareGenerateCardAsymmetricKeyPair]]
@@ -1105,13 +1129,13 @@ The signature serves many purposes, for example:
 | Since          | 0.5
 | Description
 | Schedules the execution of a *Card Generate Asymmetric Key Pair* command. Once processed, the key pair
-  is available in the <<type_LegacySam,`LegacySam`>> through <<op_LegacySam_getKeyPair,`getKeyPair`>>
+  is available in the <<type_LegacySam,`LegacySam`>> through <<op_LegacySam_keyPair,`keyPair`>>
   called with `commandId`.
 | Parameters     | `commandId` -- the application-supplied identifier of this command.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors         | None.
-| See also       | <<op_LegacySam_getKeyPair,`LegacySam.getKeyPair`>>
+| See also       | <<op_LegacySam_keyPair,`LegacySam.keyPair`>>
 |===
 
 [[op_FreeTransactionManager_prepareGetData]]
@@ -1201,6 +1225,23 @@ when the selection extension was a <<type_LegacySamSelectionExtension,`LegacySam
 As a *dynamic view* of the SAM image, a `LegacySam` is updated after every successful command processed by a
 *synchronous* transaction manager; *asynchronous* write managers do not update the local `LegacySam`.
 
+[[op_LegacySam_computedCardCertificate]]
+===== Computed Card Certificate
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `computedCardCertificate(commandId: Int) -> ByteArray?`
+| Since          | 2.0
+| Description
+| 316-byte card certificate produced by the certificate computation prepared with this identifier.
+  When several such commands share the same identifier, the value returned is that of the most recently processed one.
+| Parameters     | `commandId` -- the identifier attached to the command when it was prepared.
+| Returns        | A non-empty `ByteArray`. `null` if no certificate computation carrying this identifier has been processed.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+| See also       | <<op_FreeTransactionManager_prepareComputeCardCertificate,`FreeTransactionManager.prepareComputeCardCertificate`>>
+|===
+
 [[op_LegacySam_getApplicationSubtype]]
 ===== Get Application Subtype
 
@@ -1240,23 +1281,6 @@ As a *dynamic view* of the SAM image, a `LegacySam` is updated after every succe
 | Errors         | None.
 | See also       | <<op_LegacySamSelectionExtension_prepareGetData,`LegacySamSelectionExtension.prepareGetData`>> +
                    <<op_FreeTransactionManager_prepareGetData,`FreeTransactionManager.prepareGetData`>>
-|===
-
-[[op_LegacySam_getComputedCardCertificate]]
-===== Get Computed Card Certificate
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getComputedCardCertificate(commandId: Int) -> ByteArray?`
-| Since          | 2.0
-| Description
-| 316-byte card certificate produced by the certificate computation prepared with this identifier.
-  When several such commands share the same identifier, the value returned is that of the most recently processed one.
-| Parameters     | `commandId` -- the identifier attached to the command when it was prepared.
-| Returns        | A non-empty `ByteArray`. `null` if no certificate computation carrying this identifier has been processed.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-| See also       | <<op_FreeTransactionManager_prepareComputeCardCertificate,`FreeTransactionManager.prepareComputeCardCertificate`>>
 |===
 
 [[op_LegacySam_getCounterCeilings]]
@@ -1299,23 +1323,6 @@ As a *dynamic view* of the SAM image, a `LegacySam` is updated after every succe
 | Pre-conditions | None.
 | Errors         | None.
 | See also       | <<op_LegacySamSelectionExtension_prepareReadAllCountersStatus,`LegacySamSelectionExtension.prepareReadAllCountersStatus`>>
-|===
-
-[[op_LegacySam_getKeyPair]]
-===== Get Key Pair
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getKeyPair(commandId: Int) -> ByteArray?`
-| Since          | 2.0
-| Description
-| 96-byte key pair produced by the card asymmetric key pair generation prepared with this identifier.
-  When several such commands share the same identifier, the value returned is that of the most recently processed one.
-| Parameters     | `commandId` -- the identifier attached to the command when it was prepared.
-| Returns        | A non-empty `ByteArray`. `null` if no key pair generation carrying this identifier has been processed.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-| See also       | <<op_FreeTransactionManager_prepareGenerateCardAsymmetricKeyPair,`FreeTransactionManager.prepareGenerateCardAsymmetricKeyPair`>>
 |===
 
 [[op_LegacySam_getPlatform]]
@@ -1384,40 +1391,6 @@ As a *dynamic view* of the SAM image, a `LegacySam` is updated after every succe
 | Errors         | None.
 |===
 
-[[op_LegacySam_getSignature]]
-===== Get Signature
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSignature(commandId: Int) -> ByteArray?`
-| Since          | 2.0
-| Description
-| Signature computed by the signature computation prepared with this identifier.
-  When several such commands share the same identifier, the value returned is that of the most recently processed one.
-| Parameters     | `commandId` -- the identifier attached to the command when it was prepared.
-| Returns        | A non-empty `ByteArray` of 1 to 8 bytes. `null` if no signature computation carrying this identifier has been processed.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-| See also       | <<op_FreeTransactionManager_prepareComputeSignature,`FreeTransactionManager.prepareComputeSignature`>>
-|===
-
-[[op_LegacySam_getSignedData]]
-===== Get Signed Data
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSignedData(commandId: Int) -> ByteArray?`
-| Since          | 2.0
-| Description
-| Data actually signed by the traceable signature computation prepared with this identifier. When *SAM traceability* mode was enabled, it embeds the SAM traceability information.
-  When several such commands share the same identifier, the value returned is that of the most recently processed one.
-| Parameters     | `commandId` -- the identifier attached to the command when it was prepared.
-| Returns        | A non-empty `ByteArray`. `null` if no traceable signature computation carrying this identifier has been processed.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-| See also       | <<op_FreeTransactionManager_prepareComputeSignature,`FreeTransactionManager.prepareComputeSignature`>>
-|===
-
 [[op_LegacySam_getSoftwareIssuer]]
 ===== Get Software Issuer
 
@@ -1457,113 +1430,6 @@ As a *dynamic view* of the SAM image, a `LegacySam` is updated after every succe
 | Errors         | None.
 |===
 
-[[op_LegacySam_getSystemKeyParameters]]
-===== Get System Key Parameters
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSystemKeyParameters(systemKeyType: SystemKeyType) -> KeyParameters?`
-| Since          | 0.2
-| Description    | Returns the parameters of the supplied system key; `null` if not available. Each call returns a snapshot decoded from the value returned by `getSystemKeyParametersRawData` at the time of the call.
-| Parameters     | `systemKeyType` (<<type_SystemKeyType,`SystemKeyType`>>) -- the system key whose parameters are requested.
-| Returns        | A <<type_KeyParameters,`KeyParameters`>>, or `null` if not available.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-| See also       | <<op_LegacySam_getSystemKeyParametersRawData,`getSystemKeyParametersRawData`>> +
-  <<op_LegacySamSelectionExtension_prepareReadSystemKeyParameters,`LegacySamSelectionExtension.prepareReadSystemKeyParameters`>>
-|===
-
-[[op_LegacySam_getSystemKeyParametersRawData]]
-===== Get System Key Parameters Raw Data
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSystemKeyParametersRawData(systemKeyType: SystemKeyType) -> ByteArray?`
-| Since          | 2.0
-| Description    | Returns the raw parameters of the supplied system key: 13 bytes carrying KIF, KVC, algorithm and PAR1..PAR10; `null` if not available. The <<type_KeyParameters,`KeyParameters`>> returned by `getSystemKeyParameters` for the same key at the same time is the decoding of this value; both are `null` together.
-| Parameters     | `systemKeyType` (<<type_SystemKeyType,`SystemKeyType`>>) -- the system key whose parameters are requested.
-| Returns        | The 13-byte raw key parameters, or `null` if not available.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-| See also       | <<op_LegacySam_getSystemKeyParameters,`getSystemKeyParameters`>>
-|===
-
-[[op_LegacySam_getWorkKeyParametersByKifKvc]]
-===== Get Work Key Parameters By KIF KVC
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature
-| `getWorkKeyParametersByKifKvc(` +
-`{nbsp}{nbsp}{nbsp}{nbsp}kif: Byte,` +
-`{nbsp}{nbsp}{nbsp}{nbsp}kvc: Byte` +
-`) -> KeyParameters?`
-| Since          | 0.7
-| Description    | Returns the parameters of the work key referenced by its KIF/KVC pair; `null` if not available. Each call returns a snapshot decoded from the value returned by `getWorkKeyParametersRawDataByKifKvc` at the time of the call.
-| Parameters
-| `kif` -- the key KIF. +
-  `kvc` -- the key KVC.
-| Returns        | A <<type_KeyParameters,`KeyParameters`>>, or `null` if not available.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-| See also       | <<op_LegacySam_getWorkKeyParametersRawDataByKifKvc,`getWorkKeyParametersRawDataByKifKvc`>> +
-  <<op_LegacySamSelectionExtension_prepareReadWorkKeyParametersByKifKvc,`LegacySamSelectionExtension.prepareReadWorkKeyParametersByKifKvc`>>
-|===
-
-[[op_LegacySam_getWorkKeyParametersByRecordNumber]]
-===== Get Work Key Parameters By Record Number
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getWorkKeyParametersByRecordNumber(recordNumber: Int) -> KeyParameters?`
-| Since          | 0.7
-| Description    | Returns the parameters of the work key at the supplied record number (`[1..126]`); `null` if not available. Each call returns a snapshot decoded from the value returned by `getWorkKeyParametersRawDataByRecordNumber` at the time of the call.
-| Parameters     | `recordNumber` -- the key record number (in range [1..126]).
-| Returns        | A <<type_KeyParameters,`KeyParameters`>>, or `null` if not available.
-| Pre-conditions | *Argument* -- every parameter is non-`null`. +
-  *Range* -- the record number is within range.
-| Errors         | None.
-| See also       | <<op_LegacySam_getWorkKeyParametersRawDataByRecordNumber,`getWorkKeyParametersRawDataByRecordNumber`>> +
-  <<op_LegacySamSelectionExtension_prepareReadWorkKeyParametersByRecordNumber,`LegacySamSelectionExtension.prepareReadWorkKeyParametersByRecordNumber`>>
-|===
-
-[[op_LegacySam_getWorkKeyParametersRawDataByKifKvc]]
-===== Get Work Key Parameters Raw Data By KIF KVC
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature
-| `getWorkKeyParametersRawDataByKifKvc(` +
-`{nbsp}{nbsp}{nbsp}{nbsp}kif: Byte,` +
-`{nbsp}{nbsp}{nbsp}{nbsp}kvc: Byte` +
-`) -> ByteArray?`
-| Since          | 2.0
-| Description    | Returns the raw parameters of the work key referenced by its KIF/KVC pair: 13 bytes carrying KIF, KVC, algorithm and PAR1..PAR10; `null` if not available. The <<type_KeyParameters,`KeyParameters`>> returned by `getWorkKeyParametersByKifKvc` for the same key at the same time is the decoding of this value; both are `null` together.
-| Parameters
-| `kif` -- the key KIF. +
-  `kvc` -- the key KVC.
-| Returns        | The 13-byte raw key parameters, or `null` if not available.
-| Pre-conditions | *Argument* -- every parameter is non-`null`.
-| Errors         | None.
-| See also       | <<op_LegacySam_getWorkKeyParametersByKifKvc,`getWorkKeyParametersByKifKvc`>>
-|===
-
-[[op_LegacySam_getWorkKeyParametersRawDataByRecordNumber]]
-===== Get Work Key Parameters Raw Data By Record Number
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getWorkKeyParametersRawDataByRecordNumber(recordNumber: Int) -> ByteArray?`
-| Since          | 2.0
-| Description    | Returns the raw parameters of the work key at the supplied record number (`[1..126]`): 13 bytes carrying KIF, KVC, algorithm and PAR1..PAR10; `null` if not available. The <<type_KeyParameters,`KeyParameters`>> returned by `getWorkKeyParametersByRecordNumber` for the same key at the same time is the decoding of this value; both are `null` together.
-| Parameters     | `recordNumber` -- the key record number (in range [1..126]).
-| Returns        | The 13-byte raw key parameters, or `null` if not available.
-| Pre-conditions | *Argument* -- every parameter is non-`null`. +
-  *Range* -- the record number is within range.
-| Errors         | None.
-| See also       | <<op_LegacySam_getWorkKeyParametersByRecordNumber,`getWorkKeyParametersByRecordNumber`>>
-|===
-
 [[op_LegacySam_isSignatureValid]]
 ===== Is Signature Valid
 
@@ -1579,6 +1445,164 @@ As a *dynamic view* of the SAM image, a `LegacySam` is updated after every succe
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors         | None.
 | See also       | <<op_FreeTransactionManager_prepareVerifySignature,`FreeTransactionManager.prepareVerifySignature`>>
+|===
+
+[[op_LegacySam_keyPair]]
+===== Key Pair
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `keyPair(commandId: Int) -> ByteArray?`
+| Since          | 2.0
+| Description
+| 96-byte key pair produced by the card asymmetric key pair generation prepared with this identifier.
+  When several such commands share the same identifier, the value returned is that of the most recently processed one.
+| Parameters     | `commandId` -- the identifier attached to the command when it was prepared.
+| Returns        | A non-empty `ByteArray`. `null` if no key pair generation carrying this identifier has been processed.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+| See also       | <<op_FreeTransactionManager_prepareGenerateCardAsymmetricKeyPair,`FreeTransactionManager.prepareGenerateCardAsymmetricKeyPair`>>
+|===
+
+[[op_LegacySam_signature]]
+===== Signature
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `signature(commandId: Int) -> ByteArray?`
+| Since          | 2.0
+| Description
+| Signature computed by the signature computation prepared with this identifier.
+  When several such commands share the same identifier, the value returned is that of the most recently processed one.
+| Parameters     | `commandId` -- the identifier attached to the command when it was prepared.
+| Returns        | A non-empty `ByteArray` of 1 to 8 bytes. `null` if no signature computation carrying this identifier has been processed.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+| See also       | <<op_FreeTransactionManager_prepareComputeSignature,`FreeTransactionManager.prepareComputeSignature`>>
+|===
+
+[[op_LegacySam_signedData]]
+===== Signed Data
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `signedData(commandId: Int) -> ByteArray?`
+| Since          | 2.0
+| Description
+| Data actually signed by the traceable signature computation prepared with this identifier. When *SAM traceability* mode was enabled, it embeds the SAM traceability information.
+  When several such commands share the same identifier, the value returned is that of the most recently processed one.
+| Parameters     | `commandId` -- the identifier attached to the command when it was prepared.
+| Returns        | A non-empty `ByteArray`. `null` if no traceable signature computation carrying this identifier has been processed.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+| See also       | <<op_FreeTransactionManager_prepareComputeSignature,`FreeTransactionManager.prepareComputeSignature`>>
+|===
+
+[[op_LegacySam_systemKeyParameters]]
+===== System Key Parameters
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `systemKeyParameters(systemKeyType: SystemKeyType) -> KeyParameters?`
+| Since          | 0.2
+| Description    | Returns the parameters of the supplied system key; `null` if not available. Each call returns a snapshot decoded from the value returned by `systemKeyParametersRawData` at the time of the call.
+| Parameters     | `systemKeyType` (<<type_SystemKeyType,`SystemKeyType`>>) -- the system key whose parameters are requested.
+| Returns        | A <<type_KeyParameters,`KeyParameters`>>, or `null` if not available.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+| See also       | <<op_LegacySam_systemKeyParametersRawData,`systemKeyParametersRawData`>> +
+  <<op_LegacySamSelectionExtension_prepareReadSystemKeyParameters,`LegacySamSelectionExtension.prepareReadSystemKeyParameters`>>
+|===
+
+[[op_LegacySam_systemKeyParametersRawData]]
+===== System Key Parameters Raw Data
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `systemKeyParametersRawData(systemKeyType: SystemKeyType) -> ByteArray?`
+| Since          | 2.0
+| Description    | Returns the raw parameters of the supplied system key: 13 bytes carrying KIF, KVC, algorithm and PAR1..PAR10; `null` if not available. The <<type_KeyParameters,`KeyParameters`>> returned by `systemKeyParameters` for the same key at the same time is the decoding of this value; both are `null` together.
+| Parameters     | `systemKeyType` (<<type_SystemKeyType,`SystemKeyType`>>) -- the system key whose parameters are requested.
+| Returns        | The 13-byte raw key parameters, or `null` if not available.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+| See also       | <<op_LegacySam_systemKeyParameters,`systemKeyParameters`>>
+|===
+
+[[op_LegacySam_workKeyParametersByKifKvc]]
+===== Work Key Parameters By KIF KVC
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature
+| `workKeyParametersByKifKvc(` +
+`{nbsp}{nbsp}{nbsp}{nbsp}kif: Byte,` +
+`{nbsp}{nbsp}{nbsp}{nbsp}kvc: Byte` +
+`) -> KeyParameters?`
+| Since          | 0.7
+| Description    | Returns the parameters of the work key referenced by its KIF/KVC pair; `null` if not available. Each call returns a snapshot decoded from the value returned by `workKeyParametersRawDataByKifKvc` at the time of the call.
+| Parameters
+| `kif` -- the key KIF. +
+  `kvc` -- the key KVC.
+| Returns        | A <<type_KeyParameters,`KeyParameters`>>, or `null` if not available.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+| See also       | <<op_LegacySam_workKeyParametersRawDataByKifKvc,`workKeyParametersRawDataByKifKvc`>> +
+  <<op_LegacySamSelectionExtension_prepareReadWorkKeyParametersByKifKvc,`LegacySamSelectionExtension.prepareReadWorkKeyParametersByKifKvc`>>
+|===
+
+[[op_LegacySam_workKeyParametersByRecordNumber]]
+===== Work Key Parameters By Record Number
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `workKeyParametersByRecordNumber(recordNumber: Int) -> KeyParameters?`
+| Since          | 0.7
+| Description    | Returns the parameters of the work key at the supplied record number (`[1..126]`); `null` if not available. Each call returns a snapshot decoded from the value returned by `workKeyParametersRawDataByRecordNumber` at the time of the call.
+| Parameters     | `recordNumber` -- the key record number (in range [1..126]).
+| Returns        | A <<type_KeyParameters,`KeyParameters`>>, or `null` if not available.
+| Pre-conditions | *Argument* -- every parameter is non-`null`. +
+  *Range* -- the record number is within range.
+| Errors         | None.
+| See also       | <<op_LegacySam_workKeyParametersRawDataByRecordNumber,`workKeyParametersRawDataByRecordNumber`>> +
+  <<op_LegacySamSelectionExtension_prepareReadWorkKeyParametersByRecordNumber,`LegacySamSelectionExtension.prepareReadWorkKeyParametersByRecordNumber`>>
+|===
+
+[[op_LegacySam_workKeyParametersRawDataByKifKvc]]
+===== Work Key Parameters Raw Data By KIF KVC
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature
+| `workKeyParametersRawDataByKifKvc(` +
+`{nbsp}{nbsp}{nbsp}{nbsp}kif: Byte,` +
+`{nbsp}{nbsp}{nbsp}{nbsp}kvc: Byte` +
+`) -> ByteArray?`
+| Since          | 2.0
+| Description    | Returns the raw parameters of the work key referenced by its KIF/KVC pair: 13 bytes carrying KIF, KVC, algorithm and PAR1..PAR10; `null` if not available. The <<type_KeyParameters,`KeyParameters`>> returned by `workKeyParametersByKifKvc` for the same key at the same time is the decoding of this value; both are `null` together.
+| Parameters
+| `kif` -- the key KIF. +
+  `kvc` -- the key KVC.
+| Returns        | The 13-byte raw key parameters, or `null` if not available.
+| Pre-conditions | *Argument* -- every parameter is non-`null`.
+| Errors         | None.
+| See also       | <<op_LegacySam_workKeyParametersByKifKvc,`workKeyParametersByKifKvc`>>
+|===
+
+[[op_LegacySam_workKeyParametersRawDataByRecordNumber]]
+===== Work Key Parameters Raw Data By Record Number
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Signature      | `workKeyParametersRawDataByRecordNumber(recordNumber: Int) -> ByteArray?`
+| Since          | 2.0
+| Description    | Returns the raw parameters of the work key at the supplied record number (`[1..126]`): 13 bytes carrying KIF, KVC, algorithm and PAR1..PAR10; `null` if not available. The <<type_KeyParameters,`KeyParameters`>> returned by `workKeyParametersByRecordNumber` for the same key at the same time is the decoding of this value; both are `null` together.
+| Parameters     | `recordNumber` -- the key record number (in range [1..126]).
+| Returns        | The 13-byte raw key parameters, or `null` if not available.
+| Pre-conditions | *Argument* -- every parameter is non-`null`. +
+  *Range* -- the record number is within range.
+| Errors         | None.
+| See also       | <<op_LegacySam_workKeyParametersByRecordNumber,`workKeyParametersByRecordNumber`>>
 |===
 
 [[type_LegacySamApiFactory]]
@@ -1743,9 +1767,9 @@ If the SAM is *locked*, three mutually exclusive unlocking strategies are offere
 
 . The application supplies directly the 16-byte unlock value expected by the SAM (static mode) -- see
   `setUnlockData`.
-. The application supplies a <<type_LegacySamStaticUnlockDataProviderSpi,`LegacySamStaticUnlockDataProviderSpi`>>
+. The application supplies a <<type_LegacySamStaticUnlockDataProvider,`LegacySamStaticUnlockDataProvider`>>
   to compute the unlock value (possibly diversified with the SAM serial number).
-. The application supplies a <<type_LegacySamDynamicUnlockDataProviderSpi,`LegacySamDynamicUnlockDataProviderSpi`>>
+. The application supplies a <<type_LegacySamDynamicUnlockDataProvider,`LegacySamDynamicUnlockDataProvider`>>
   to obtain the 8-byte value expected by the SAM in dynamic mode (computed by an origin SAM).
 
 When the unlocking data is supplied by a provider, a <<ref_cna_tr,CNA-TR-API>> `CardReader` is required for additional
@@ -1821,7 +1845,7 @@ SAM reader allocation).
 `{nbsp}{nbsp}{nbsp}{nbsp}systemKeyType: SystemKeyType` +
 `) -> Self`
 | Since          | 0.3
-| Description    | Schedules the execution of a *Read Key Parameters* command for the supplied system key. The result is available via `LegacySam.getSystemKeyParameters`.
+| Description    | Schedules the execution of a *Read Key Parameters* command for the supplied system key. The result is available via `LegacySam.systemKeyParameters`.
 | Parameters     | `systemKeyType` (<<type_SystemKeyType,`SystemKeyType`>>) -- the type of system key.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
@@ -1842,7 +1866,7 @@ SAM reader allocation).
 | Description
 | Schedules the execution of a *Read Key Parameters* command for the work key referenced by its KIF/KVC pair.
   Once processed, the result is accessible through
-  <<op_LegacySam_getWorkKeyParametersByKifKvc,`LegacySam.getWorkKeyParametersByKifKvc`>>.
+  <<op_LegacySam_workKeyParametersByKifKvc,`LegacySam.workKeyParametersByKifKvc`>>.
 | Parameters
 | `kif` -- the key KIF. +
   `kvc` -- the key KVC.
@@ -1864,7 +1888,7 @@ SAM reader allocation).
 | Description
 | Schedules the execution of a *Read Key Parameters* command for the work key at the supplied record number
   (`[1..126]`). Once processed, the result is accessible through
-  <<op_LegacySam_getWorkKeyParametersByRecordNumber,`LegacySam.getWorkKeyParametersByRecordNumber`>>.
+  <<op_LegacySam_workKeyParametersByRecordNumber,`LegacySam.workKeyParametersByRecordNumber`>>.
 | Parameters     | `recordNumber` -- the key record number (in range `[1..126]`).
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`. +
@@ -1879,13 +1903,13 @@ SAM reader allocation).
 |===
 | Signature
 | `setDynamicUnlockDataProvider(` +
-`{nbsp}{nbsp}{nbsp}{nbsp}dynamicUnlockDataProvider: LegacySamDynamicUnlockDataProviderSpi,` +
+`{nbsp}{nbsp}{nbsp}{nbsp}dynamicUnlockDataProvider: LegacySamDynamicUnlockDataProvider,` +
 `{nbsp}{nbsp}{nbsp}{nbsp}targetSamReader: CardReader` +
 `) -> Self`
 | Since          | 0.4
 | Description    | Sets the dynamic-unlock-data provider, with the target SAM reader supplied at creation time. The *Unlock* command is initiated after a successful filtering, followed by a request to the provider.
 | Parameters
-| `dynamicUnlockDataProvider` (<<type_LegacySamDynamicUnlockDataProviderSpi,`LegacySamDynamicUnlockDataProviderSpi`>>) -- an implementation of <<type_LegacySamDynamicUnlockDataProviderSpi,`LegacySamDynamicUnlockDataProviderSpi`>>. +
+| `dynamicUnlockDataProvider` (<<type_LegacySamDynamicUnlockDataProvider,`LegacySamDynamicUnlockDataProvider`>>) -- an implementation of <<type_LegacySamDynamicUnlockDataProvider,`LegacySamDynamicUnlockDataProvider`>>. +
   `targetSamReader` (`CardReader` (<<ref_cna_tr,CNA-TR-API>>))           -- the card reader used to communicate with the target SAM.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`. +
@@ -1900,14 +1924,14 @@ SAM reader allocation).
 |===
 | Signature
 | `setDynamicUnlockDataProviderWithDeferredReader(` +
-`{nbsp}{nbsp}{nbsp}{nbsp}dynamicUnlockDataProvider: LegacySamDynamicUnlockDataProviderSpi` +
+`{nbsp}{nbsp}{nbsp}{nbsp}dynamicUnlockDataProvider: LegacySamDynamicUnlockDataProvider` +
 `) -> Self`
 | Since          | 0.4
 | Description
 | Sets the dynamic-unlock-data provider. To be used when the card reader needed to communicate with
   the target SAM is supplied later in the workflow. The *Unlock* command is initiated after a successful
   filtering, followed by a request to the provider.
-| Parameters     | `dynamicUnlockDataProvider` (<<type_LegacySamDynamicUnlockDataProviderSpi,`LegacySamDynamicUnlockDataProviderSpi`>>) -- an implementation of <<type_LegacySamDynamicUnlockDataProviderSpi,`LegacySamDynamicUnlockDataProviderSpi`>>.
+| Parameters     | `dynamicUnlockDataProvider` (<<type_LegacySamDynamicUnlockDataProvider,`LegacySamDynamicUnlockDataProvider`>>) -- an implementation of <<type_LegacySamDynamicUnlockDataProvider,`LegacySamDynamicUnlockDataProvider`>>.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`. +
   *State* -- no unlocking setting has been set.
@@ -1921,13 +1945,13 @@ SAM reader allocation).
 |===
 | Signature
 | `setStaticUnlockDataProvider(` +
-`{nbsp}{nbsp}{nbsp}{nbsp}staticUnlockDataProvider: LegacySamStaticUnlockDataProviderSpi,` +
+`{nbsp}{nbsp}{nbsp}{nbsp}staticUnlockDataProvider: LegacySamStaticUnlockDataProvider,` +
 `{nbsp}{nbsp}{nbsp}{nbsp}targetSamReader: CardReader` +
 `) -> Self`
 | Since          | 0.4
 | Description    | Sets the static-unlock-data provider, with the target SAM reader supplied at creation time. The *Unlock* command is initiated after a successful filtering, followed by a request to the provider.
 | Parameters
-| `staticUnlockDataProvider` (<<type_LegacySamStaticUnlockDataProviderSpi,`LegacySamStaticUnlockDataProviderSpi`>>) -- an implementation of <<type_LegacySamStaticUnlockDataProviderSpi,`LegacySamStaticUnlockDataProviderSpi`>>. +
+| `staticUnlockDataProvider` (<<type_LegacySamStaticUnlockDataProvider,`LegacySamStaticUnlockDataProvider`>>) -- an implementation of <<type_LegacySamStaticUnlockDataProvider,`LegacySamStaticUnlockDataProvider`>>. +
   `targetSamReader` (`CardReader` (<<ref_cna_tr,CNA-TR-API>>))          -- the card reader used to communicate with the target SAM.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`. +
@@ -1942,11 +1966,11 @@ SAM reader allocation).
 |===
 | Signature
 | `setStaticUnlockDataProviderWithDeferredReader(` +
-`{nbsp}{nbsp}{nbsp}{nbsp}staticUnlockDataProvider: LegacySamStaticUnlockDataProviderSpi` +
+`{nbsp}{nbsp}{nbsp}{nbsp}staticUnlockDataProvider: LegacySamStaticUnlockDataProvider` +
 `) -> Self`
 | Since          | 0.4
 | Description    | Sets the static-unlock-data provider. To be used when the SAM reader is supplied later in the workflow. The *Unlock* command is initiated after a successful filtering, followed by a request to the provider.
-| Parameters     | `staticUnlockDataProvider` (<<type_LegacySamStaticUnlockDataProviderSpi,`LegacySamStaticUnlockDataProviderSpi`>>) -- an implementation of <<type_LegacySamStaticUnlockDataProviderSpi,`LegacySamStaticUnlockDataProviderSpi`>>.
+| Parameters     | `staticUnlockDataProvider` (<<type_LegacySamStaticUnlockDataProvider,`LegacySamStaticUnlockDataProvider`>>) -- an implementation of <<type_LegacySamStaticUnlockDataProvider,`LegacySamStaticUnlockDataProvider`>>.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`. +
   *State* -- no unlocking setting has been set.
@@ -2065,7 +2089,7 @@ selection.
 `{nbsp}{nbsp}{nbsp}{nbsp}systemKeyType: SystemKeyType` +
 `) -> Self`
 | Since          | 0.3
-| Description    | Schedules the execution of a *Read Key Parameters* command for the supplied system key. The result is available via `LegacySam.getSystemKeyParameters`.
+| Description    | Schedules the execution of a *Read Key Parameters* command for the supplied system key. The result is available via `LegacySam.systemKeyParameters`.
 | Parameters     | `systemKeyType` (<<type_SystemKeyType,`SystemKeyType`>>) -- the type of system key.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
@@ -2087,7 +2111,7 @@ selection.
 | Description
 | Schedules the execution of a *Read Key Parameters* command for the work key referenced by its KIF/KVC pair.
   Once processed, the result is accessible through
-  <<op_LegacySam_getWorkKeyParametersByKifKvc,`LegacySam.getWorkKeyParametersByKifKvc`>>.
+  <<op_LegacySam_workKeyParametersByKifKvc,`LegacySam.workKeyParametersByKifKvc`>>.
 | Parameters
 | `kif` -- the key KIF. +
   `kvc` -- the key KVC.
@@ -2110,7 +2134,7 @@ selection.
 | Description
 | Schedules the execution of a *Read Key Parameters* command for the work key at the supplied record number
   (`[1..126]`). Once processed, the result is accessible through
-  <<op_LegacySam_getWorkKeyParametersByRecordNumber,`LegacySam.getWorkKeyParametersByRecordNumber`>>.
+  <<op_LegacySam_workKeyParametersByRecordNumber,`LegacySam.workKeyParametersByRecordNumber`>>.
 | Parameters     | `recordNumber` -- the key record number (in range `[1..126]`).
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`. +
@@ -2459,25 +2483,25 @@ verification failure) and `InconsistentData` (data inconsistency).
 
 === SPI Interfaces
 
-[[type_LegacySamDynamicUnlockDataProviderSpi]]
-==== Legacy SAM Dynamic Unlock Data Provider SPI
+[[type_LegacySamDynamicUnlockDataProvider]]
+==== Legacy SAM Dynamic Unlock Data Provider
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Name       | `LegacySamDynamicUnlockDataProviderSpi`
+| Name       | `LegacySamDynamicUnlockDataProvider`
 | Kind       | Interface (SPI)
 | Namespace  | `calypso.crypto.legacysam.spi`
 | Since      | 0.4
 | Purpose    | Interface that the application MUST implement to compute the dynamic unlock data expected by the SAM.
 |===
 
-[[op_LegacySamDynamicUnlockDataProviderSpi_getUnlockData]]
-===== Get Unlock Data
+[[op_LegacySamDynamicUnlockDataProvider_provideUnlockData]]
+===== Provide Unlock Data
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
 | Signature
-| `getUnlockData(` +
+| `provideUnlockData(` +
 `{nbsp}{nbsp}{nbsp}{nbsp}samSerialNumber: ByteArray,` +
 `{nbsp}{nbsp}{nbsp}{nbsp}samChallenge: ByteArray` +
 `) -> ByteArray`
@@ -2493,19 +2517,19 @@ verification failure) and `InconsistentData` (data inconsistency).
 | Errors         | None.
 |===
 
-[[type_LegacySamRevocationServiceSpi]]
-==== Legacy SAM Revocation Service SPI
+[[type_LegacySamRevocationStatusProvider]]
+==== Legacy SAM Revocation Status Provider
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Name       | `LegacySamRevocationServiceSpi`
+| Name       | `LegacySamRevocationStatusProvider`
 | Kind       | Interface (SPI)
 | Namespace  | `calypso.crypto.legacysam.spi`
 | Since      | 0.1
-| Purpose    | Interface that the application MUST implement to check dynamically whether a SAM is revoked.
+| Purpose    | Interface that the application MUST implement to provide the revocation status of a SAM.
 |===
 
-[[op_LegacySamRevocationServiceSpi_isSamRevoked]]
+[[op_LegacySamRevocationStatusProvider_isSamRevoked]]
 ===== Is SAM Revoked
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
@@ -2527,24 +2551,24 @@ verification failure) and `InconsistentData` (data inconsistency).
 | Errors         | None.
 |===
 
-[[type_LegacySamStaticUnlockDataProviderSpi]]
-==== Legacy SAM Static Unlock Data Provider SPI
+[[type_LegacySamStaticUnlockDataProvider]]
+==== Legacy SAM Static Unlock Data Provider
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Name       | `LegacySamStaticUnlockDataProviderSpi`
+| Name       | `LegacySamStaticUnlockDataProvider`
 | Kind       | Interface (SPI)
 | Namespace  | `calypso.crypto.legacysam.spi`
 | Since      | 0.4
 | Purpose    | Interface that the application MUST implement to compute the static unlock data expected by the target SAM.
 |===
 
-[[op_LegacySamStaticUnlockDataProviderSpi_getUnlockData]]
-===== Get Unlock Data
+[[op_LegacySamStaticUnlockDataProvider_provideUnlockData]]
+===== Provide Unlock Data
 
 [cols="^.^1h,.^5", grid=rows, frame=all]
 |===
-| Signature      | `getUnlockData(samSerialNumber: ByteArray) -> ByteArray`
+| Signature      | `provideUnlockData(samSerialNumber: ByteArray) -> ByteArray`
 | Since          | 0.4
 | Description    | Returns the static unlock data expected by the target SAM. The serial number MAY be used as a diversifier.
 | Parameters     | `samSerialNumber` -- the target SAM serial number.

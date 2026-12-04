@@ -234,7 +234,7 @@ package "transaction" as transaction {
 
         +val samTraceabilityMode: SamTraceabilityMode? = null
         +val traceabilityOffset: Int = 0
-        +val samRevocationService: LegacySamRevocationServiceSpi? = null
+        +val samRevocationStatusProvider: LegacySamRevocationStatusProvider? = null
         +val isBusyModeEnabled: Boolean = true
     }
 
@@ -249,11 +249,11 @@ package "sam" as sam {
         +setUnlockData(unlockData: String) → Self
         +<color:blue>setUnlockDataForProductType(unlockData: String, productType: LegacySamProductType) → Self
 
-        +setStaticUnlockDataProvider(staticUnlockDataProvider: LegacySamStaticUnlockDataProviderSpi, targetSamReader: CardReader) → Self
-        +<color:blue>setStaticUnlockDataProviderWithDeferredReader(staticUnlockDataProvider: LegacySamStaticUnlockDataProviderSpi) → Self
+        +setStaticUnlockDataProvider(staticUnlockDataProvider: LegacySamStaticUnlockDataProvider, targetSamReader: CardReader) → Self
+        +<color:blue>setStaticUnlockDataProviderWithDeferredReader(staticUnlockDataProvider: LegacySamStaticUnlockDataProvider) → Self
 
-        +setDynamicUnlockDataProvider(dynamicUnlockDataProvider: LegacySamDynamicUnlockDataProviderSpi, targetSamReader: CardReader) → Self
-        +<color:blue>setDynamicUnlockDataProviderWithDeferredReader(dynamicUnlockDataProvider: LegacySamDynamicUnlockDataProviderSpi) → Self
+        +setDynamicUnlockDataProvider(dynamicUnlockDataProvider: LegacySamDynamicUnlockDataProvider, targetSamReader: CardReader) → Self
+        +<color:blue>setDynamicUnlockDataProviderWithDeferredReader(dynamicUnlockDataProvider: LegacySamDynamicUnlockDataProvider) → Self
 
         +prepareReadSamParameters() → Self
 
@@ -290,18 +290,18 @@ package "sam" as sam {
 
         +getSamParameters() → <color:blue>ByteArray?
 
-        +<color:blue>getSystemKeyParameters(systemKeyType: SystemKeyType) → KeyParameters?
-        +<color:blue>getSystemKeyParametersRawData(systemKeyType: SystemKeyType) → ByteArray?
+        +<color:blue>systemKeyParameters(systemKeyType: SystemKeyType) → KeyParameters?
+        +<color:blue>systemKeyParametersRawData(systemKeyType: SystemKeyType) → ByteArray?
 
-        +<color:blue>getWorkKeyParametersByRecordNumber(recordNumber: Int) → KeyParameters?
-        +<color:blue>getWorkKeyParametersRawDataByRecordNumber(recordNumber: Int) → ByteArray?
-        +<color:blue>getWorkKeyParametersByKifKvc(kif: Byte, kvc: Byte) → KeyParameters?
-        +<color:blue>getWorkKeyParametersRawDataByKifKvc(kif: Byte, kvc: Byte) → ByteArray?
+        +<color:blue>workKeyParametersByRecordNumber(recordNumber: Int) → KeyParameters?
+        +<color:blue>workKeyParametersRawDataByRecordNumber(recordNumber: Int) → ByteArray?
+        +<color:blue>workKeyParametersByKifKvc(kif: Byte, kvc: Byte) → KeyParameters?
+        +<color:blue>workKeyParametersRawDataByKifKvc(kif: Byte, kvc: Byte) → ByteArray?
 
-        +<color:blue>getKeyPair(commandId: Int) → ByteArray?
-        +<color:blue>getComputedCardCertificate(commandId: Int) → ByteArray?
-        +<color:blue>getSignature(commandId: Int) → ByteArray?
-        +<color:blue>getSignedData(commandId: Int) → ByteArray?
+        +<color:blue>keyPair(commandId: Int) → ByteArray?
+        +<color:blue>computedCardCertificate(commandId: Int) → ByteArray?
+        +<color:blue>signature(commandId: Int) → ByteArray?
+        +<color:blue>signedData(commandId: Int) → ByteArray?
         +<color:blue>isSignatureValid(commandId: Int) → Boolean?
     }
     class "<color:blue>KeyParameters" as KeyParameters <<data>> <<green>> {
@@ -319,13 +319,13 @@ package "sam" as sam {
     }
 }
 package "spi" as spi {
-    interface "LegacySamStaticUnlockDataProviderSpi" as LegacySamStaticUnlockDataProviderSpi <<red>> {
-        +getUnlockData(samSerialNumber: ByteArray) → ByteArray
+    interface "LegacySamStaticUnlockDataProvider" as LegacySamStaticUnlockDataProvider <<red>> {
+        +provideUnlockData(samSerialNumber: ByteArray) → ByteArray
     }
-    interface "LegacySamDynamicUnlockDataProviderSpi" as LegacySamDynamicUnlockDataProviderSpi <<red>> {
-        +getUnlockData(samSerialNumber: ByteArray, samChallenge: ByteArray) → ByteArray
+    interface "LegacySamDynamicUnlockDataProvider" as LegacySamDynamicUnlockDataProvider <<red>> {
+        +provideUnlockData(samSerialNumber: ByteArray, samChallenge: ByteArray) → ByteArray
     }
-    interface LegacySamRevocationServiceSpi <<red>> {
+    interface LegacySamRevocationStatusProvider <<red>> {
         +isSamRevoked(serialNumber: ByteArray, counterValue: Int) → Boolean
     }
 }
@@ -336,7 +336,7 @@ package "spi" as spi {
 
 TraceableSignatureComputationData ..> SamTraceabilityMode #C_USE : use >
 
-TraceableSignatureVerificationData ...> LegacySamRevocationServiceSpi #C_USE : use >
+TraceableSignatureVerificationData ...> LegacySamRevocationStatusProvider #C_USE : use >
 TraceableSignatureVerificationData ..> SamTraceabilityMode #C_USE : use >
 
 FreeTransactionManager .up.> GetDataTag #C_USE : use >
@@ -353,8 +353,8 @@ SecureWriteTransactionManager .up..> SystemKeyType #C_USE : use >
 CardTransactionLegacySamExtension ..> SignatureComputationData #C_USE : use >
 CardTransactionLegacySamExtension ..> SignatureVerificationData #C_USE : use >
 
-LegacySamSelectionExtension ..> LegacySamStaticUnlockDataProviderSpi #C_USE : use >
-LegacySamSelectionExtension ..> LegacySamDynamicUnlockDataProviderSpi #C_USE : use >
+LegacySamSelectionExtension ..> LegacySamStaticUnlockDataProvider #C_USE : use >
+LegacySamSelectionExtension ..> LegacySamDynamicUnlockDataProvider #C_USE : use >
 LegacySamSelectionExtension ..> LegacySamProductType #C_USE : use >
 LegacySamSelectionExtension .up.> GetDataTag #C_USE : use >
 
