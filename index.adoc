@@ -292,6 +292,24 @@ The *Purpose* row states, in one or two sentences, the responsibility of the typ
 obtained. It is meant to be scanned, not read: any content that requires structure or depth -- rules, lists,
 notes, value tables or examples -- is placed as prose below the table.
 
+==== Property tables
+
+The properties of a type -- its members read without an argument -- are gathered in a single table, whose
+columns are:
+
+[cols="^.^1h,.^5", grid=rows, frame=all]
+|===
+| Name        | The property's normalized name.
+| Type        | The property's data type.
+| Default     | The value the property takes when the application leaves it unset. Present only for a *Data* type, whose properties are set by the application when it builds the instance.
+| Since       | The version of the API in which the property was introduced.
+| Description | A normative description of the value the property reads.
+|===
+
+A property has neither parameter nor pre-condition, and raises no error: reading it is always legitimate, and
+the absence of a value is carried by the type, a nullable property reading `null`. An accessor that cannot
+answer under those terms is an operation, and is described by an operation table.
+
 ==== Operation tables
 
 Each operation defined in this document is described by a table of the form:
@@ -312,7 +330,11 @@ Each operation defined in this document is described by a table of the form:
 
 Within a `===` section, types are presented in the alphabetical order of their names.
 
-Within a type, the order follows the form of the presentation:
+Within a type, the blocks follow one another in this order: the identity table, the prose that extends it, the
+properties, then the operations. The prose states what the type is and how an instance is obtained, which the
+reader needs before the list of members.
+
+The order within each block follows the form of the presentation:
 
 * *properties* are presented in a single table, in the order of the UML class diagram
   (<<sec_class_diagram>>), grouped by subject. A table is read as a whole, so the grouping is what informs the
@@ -1147,8 +1169,8 @@ The signature serves many purposes, for example:
 | Since          | 0.5
 | Description
 | Schedules the execution of a *Get Data* command for the supplied tag. Once processed, the data is accessible
-  through the dedicated getters of the <<type_LegacySam,`LegacySam`>>, such as
-  <<op_LegacySam_getCaCertificate,`getCaCertificate`>>.
+  through the dedicated properties of the <<type_LegacySam,`LegacySam`>>, such as
+  <<prop_LegacySam_caCertificate,`caCertificate`>>.
 | Parameters     | `tag` (<<type_GetDataTag,`GetDataTag`>>) -- the tag to retrieve the data for.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
@@ -1225,6 +1247,88 @@ when the selection extension was a <<type_LegacySamSelectionExtension,`LegacySam
 As a *dynamic view* of the SAM image, a `LegacySam` is updated after every successful command processed by a
 *synchronous* transaction manager; *asynchronous* write managers do not update the local `LegacySam`.
 
+[cols="^.^1,^.^1,^.^1,.^5", options="header"]
+|===
+| Name | Type | Since | Description
+
+| [[prop_LegacySam_productType]] `productType`
+| `LegacySamProductType`
+| 2.0
+| Product type of the SAM, as a <<type_LegacySamProductType,`LegacySamProductType`>>.
+
+| [[prop_LegacySam_productInfo]] `productInfo`
+| `String`
+| 2.0
+| Textual description of the SAM: a non-empty `String`.
+
+| [[prop_LegacySam_serialNumber]] `serialNumber`
+| `ByteArray`
+| 2.0
+| Serial number of the SAM: a non-empty `ByteArray`.
+
+| [[prop_LegacySam_platform]] `platform`
+| `Byte`
+| 2.0
+| Platform identifier byte.
+
+| [[prop_LegacySam_applicationType]] `applicationType`
+| `Byte`
+| 2.0
+| Application type byte.
+
+| [[prop_LegacySam_applicationSubtype]] `applicationSubtype`
+| `Byte`
+| 2.0
+| Application subtype byte.
+
+| [[prop_LegacySam_softwareIssuer]] `softwareIssuer`
+| `Byte`
+| 2.0
+| Software issuer identifier.
+
+| [[prop_LegacySam_softwareVersion]] `softwareVersion`
+| `Byte`
+| 2.0
+| Software version number.
+
+| [[prop_LegacySam_softwareRevision]] `softwareRevision`
+| `Byte`
+| 2.0
+| Software revision number.
+
+| [[prop_LegacySam_counters]] `counters`
+| `Map<Int, Int>`
+| 2.0
+| Values of the known counters, keyed by counter number: an empty `Map` if no counter is known. A counter
+  becomes known once its status has been read, through `prepareReadAllCountersStatus` or
+  `prepareReadCounterStatus`.
+
+| [[prop_LegacySam_counterCeilings]] `counterCeilings`
+| `Map<Int, Int>`
+| 2.0
+| Known ceiling values, keyed by ceiling number: an empty `Map` if no ceiling is known. A ceiling becomes
+  known under the same terms as the counter it bounds.
+
+| [[prop_LegacySam_counterIncrementAccesses]] `counterIncrementAccesses`
+| `Map<Int, CounterIncrementAccess>`
+| 2.0
+| Known increment-access modes, keyed by counter number, each a
+  <<type_CounterIncrementAccess,`CounterIncrementAccess`>>: an empty `Map` if no mode is known. A mode becomes
+  known under the same terms as the counter it applies to.
+
+| [[prop_LegacySam_caCertificate]] `caCertificate`
+| `ByteArray?`
+| 2.0
+| CA certificate retrieved from the SAM: a non-empty `ByteArray` of 384 bytes, or `null` if it has not been
+  retrieved through `prepareGetData`.
+
+| [[prop_LegacySam_samParameters]] `samParameters`
+| `ByteArray?`
+| 2.0
+| Raw data of the SAM parameters: a `ByteArray` of 29 bytes, or `null` if they have not been read through
+  `prepareReadSamParameters`.
+|===
+
 [[op_LegacySam_computedCardCertificate]]
 ===== Computed Card Certificate
 
@@ -1240,194 +1344,6 @@ As a *dynamic view* of the SAM image, a `LegacySam` is updated after every succe
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
 | Errors         | None.
 | See also       | <<op_FreeTransactionManager_prepareComputeCardCertificate,`FreeTransactionManager.prepareComputeCardCertificate`>>
-|===
-
-[[op_LegacySam_getApplicationSubtype]]
-===== Get Application Subtype
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getApplicationSubtype() -> Byte`
-| Since          | 0.1
-| Description    | Returns the application subtype byte.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_LegacySam_getApplicationType]]
-===== Get Application Type
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getApplicationType() -> Byte`
-| Since          | 0.1
-| Description    | Returns the application type byte.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_LegacySam_getCaCertificate]]
-===== Get CA Certificate
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getCaCertificate() -> ByteArray?`
-| Since          | 0.5
-| Description    | Returns the CA certificate retrieved from the SAM (384 bytes); `null` if not available.
-| Returns        | A non-empty `ByteArray`, or `null` if not available.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_LegacySamSelectionExtension_prepareGetData,`LegacySamSelectionExtension.prepareGetData`>> +
-                   <<op_FreeTransactionManager_prepareGetData,`FreeTransactionManager.prepareGetData`>>
-|===
-
-[[op_LegacySam_getCounterCeilings]]
-===== Get Counter Ceilings
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getCounterCeilings() -> Map<Int, Int>`
-| Since          | 0.1
-| Description    | Returns the known ceiling values, keyed by ceiling number.
-| Returns        | A `Map<Int, Int>`; empty if no ceiling is known.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_LegacySamSelectionExtension_prepareReadAllCountersStatus,`LegacySamSelectionExtension.prepareReadAllCountersStatus`>>
-|===
-
-[[op_LegacySam_getCounterIncrementAccesses]]
-===== Get Counter Increment Accesses
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getCounterIncrementAccesses() -> Map<Int, CounterIncrementAccess>`
-| Since          | 2.0
-| Description    | Returns the known increment-access modes, keyed by counter number.
-| Returns        | A `Map<Int, CounterIncrementAccess>`; empty if no mode is known.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_LegacySamSelectionExtension_prepareReadCounterStatus,`LegacySamSelectionExtension.prepareReadCounterStatus`>>
-|===
-
-[[op_LegacySam_getCounters]]
-===== Get Counters
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getCounters() -> Map<Int, Int>`
-| Since          | 0.1
-| Description    | Returns the values of the known counters, keyed by counter number.
-| Returns        | A `Map<Int, Int>`; empty if no counter is known.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_LegacySamSelectionExtension_prepareReadAllCountersStatus,`LegacySamSelectionExtension.prepareReadAllCountersStatus`>>
-|===
-
-[[op_LegacySam_getPlatform]]
-===== Get Platform
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getPlatform() -> Byte`
-| Since          | 0.1
-| Description    | Returns the platform identifier byte.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_LegacySam_getProductInfo]]
-===== Get Product Info
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getProductInfo() -> String`
-| Since          | 0.1
-| Description    | Returns a textual description of the SAM.
-| Returns        | A non-empty `String`.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_LegacySam_getProductType]]
-===== Get Product Type
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getProductType() -> LegacySamProductType`
-| Since          | 0.1
-| Description    | Returns the SAM product type. Possible values: `SAM_C1`, `HSM_C1`, `SAM_S1E1`, `SAM_S1DX`, `UNKNOWN`.
-| Returns        | A <<type_LegacySamProductType,`LegacySamProductType`>>.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_LegacySam_getSamParameters]]
-===== Get SAM Parameters
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSamParameters() -> ByteArray?`
-| Since          | 0.7
-| Description    | Returns the raw data of the SAM parameters as a 29-byte array; `null` if not available.
-| Returns        | A non-empty `ByteArray`, or `null` if not available.
-| Pre-conditions | None.
-| Errors         | None.
-| See also       | <<op_LegacySamSelectionExtension_prepareReadSamParameters,`LegacySamSelectionExtension.prepareReadSamParameters`>>
-|===
-
-[[op_LegacySam_getSerialNumber]]
-===== Get Serial Number
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSerialNumber() -> ByteArray`
-| Since          | 0.1
-| Description    | Returns the SAM serial number.
-| Returns        | A non-empty `ByteArray`.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_LegacySam_getSoftwareIssuer]]
-===== Get Software Issuer
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSoftwareIssuer() -> Byte`
-| Since          | 0.1
-| Description    | Returns the software issuer identifier.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_LegacySam_getSoftwareRevision]]
-===== Get Software Revision
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSoftwareRevision() -> Byte`
-| Since          | 0.1
-| Description    | Returns the software revision number.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
-|===
-
-[[op_LegacySam_getSoftwareVersion]]
-===== Get Software Version
-
-[cols="^.^1h,.^5", grid=rows, frame=all]
-|===
-| Signature      | `getSoftwareVersion() -> Byte`
-| Since          | 0.1
-| Description    | Returns the software version number.
-| Returns        | A `Byte` value.
-| Pre-conditions | None.
-| Errors         | None.
 |===
 
 [[op_LegacySam_isSignatureValid]]
@@ -1784,7 +1700,8 @@ SAM reader allocation).
 |===
 | Signature      | `prepareGetData(tag: GetDataTag) -> Self`
 | Since          | 0.6
-| Description    | Schedules the execution of a *Get Data* command for the supplied tag. The result is accessible via a dedicated getter (e.g. `LegacySam.getCaCertificate`).
+| Description    | Schedules the execution of a *Get Data* command for the supplied tag. The result is accessible via a dedicated property (e.g.
+  <<prop_LegacySam_caCertificate,`LegacySam.caCertificate`>>).
 | Parameters     | `tag` (<<type_GetDataTag,`GetDataTag`>>) -- the tag to retrieve the data for.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | *Argument* -- every parameter is non-`null`.
@@ -1829,7 +1746,7 @@ SAM reader allocation).
 |===
 | Signature      | `prepareReadSamParameters() -> Self`
 | Since          | 0.7
-| Description    | Schedules the execution of a *Read Parameters* command. The result is available via `LegacySam.getSamParameters`.
+| Description    | Schedules the execution of a *Read Parameters* command. The result is available via <<prop_LegacySam_samParameters,`LegacySam.samParameters`>>.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | None.
 | Errors         | None.
@@ -2072,7 +1989,7 @@ selection.
 |===
 | Signature      | `prepareReadSamParameters() -> Self`
 | Since          | 0.7
-| Description    | Schedules the execution of a *Read Parameters* command. The result is available via `LegacySam.getSamParameters`.
+| Description    | Schedules the execution of a *Read Parameters* command. The result is available via <<prop_LegacySam_samParameters,`LegacySam.samParameters`>>.
 | Returns        | The current instance (`Self`).
 | Pre-conditions | None.
 | Errors         | None.

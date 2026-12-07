@@ -271,24 +271,24 @@ package "sam" as sam {
         +prepareGetData(tag: GetDataTag) → Self
     }
     interface "«<back:yellow>SmartCard</back>»\nLegacySam" as LegacySam {
-        +getProductType() → <color:blue>LegacySamProductType
-        +getProductInfo() → String
+        +<color:blue>val productType: LegacySamProductType
+        +<color:blue>val productInfo: String
 
-        +getSerialNumber() → ByteArray
-        +getPlatform() → Byte
-        +getApplicationType() → Byte
-        +<color:blue>getApplicationSubtype() → Byte
-        +getSoftwareIssuer() → Byte
-        +getSoftwareVersion() → Byte
-        +getSoftwareRevision() → Byte
+        +<color:blue>val serialNumber: ByteArray
+        +<color:blue>val platform: Byte
+        +<color:blue>val applicationType: Byte
+        +<color:blue>val applicationSubtype: Byte
+        +<color:blue>val softwareIssuer: Byte
+        +<color:blue>val softwareVersion: Byte
+        +<color:blue>val softwareRevision: Byte
 
-        +getCounters() → Map<Int, Int>
-        +getCounterCeilings() → Map<Int, Int>
-        +<color:blue>getCounterIncrementAccesses() → Map<Int, CounterIncrementAccess>
+        +<color:blue>val counters: Map<Int, Int>
+        +<color:blue>val counterCeilings: Map<Int, Int>
+        +<color:blue>val counterIncrementAccesses: Map<Int, CounterIncrementAccess>
 
-        +getCaCertificate() → ByteArray?
+        +<color:blue>val caCertificate: ByteArray?
 
-        +getSamParameters() → <color:blue>ByteArray?
+        +<color:blue>val samParameters: ByteArray?
 
         +<color:blue>systemKeyParameters(systemKeyType: SystemKeyType) → KeyParameters?
         +<color:blue>systemKeyParametersRawData(systemKeyType: SystemKeyType) → ByteArray?
