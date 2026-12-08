@@ -205,11 +205,12 @@ package "transaction" as transaction {
         +val data: ByteArray
         +val kif: Byte
         +val kvc: Byte
-        +val signatureSize: Int = 8
-        +val keyDiversifier: ByteArray? = null
 
         +val samTraceabilityMode: SamTraceabilityMode? = null
         +val traceabilityOffset: Int = 0
+
+        +val signatureSize: Int = 8
+        +val keyDiversifier: ByteArray? = null
         +val isBusyModeEnabled: Boolean = true
     }
     enum "SamTraceabilityMode" as SamTraceabilityMode <<green>> {
@@ -230,10 +231,11 @@ package "transaction" as transaction {
         +val signature: ByteArray
         +val kif: Byte
         +val kvc: Byte
-        +val keyDiversifier: ByteArray? = null
 
         +val samTraceabilityMode: SamTraceabilityMode? = null
         +val traceabilityOffset: Int = 0
+
+        +val keyDiversifier: ByteArray? = null
         +val samRevocationStatusProvider: LegacySamRevocationStatusProvider? = null
         +val isBusyModeEnabled: Boolean = true
     }
