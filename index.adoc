@@ -100,7 +100,7 @@ include::assets/layout/_colophon.adoc[]
 [abstract]
 == Abstract
 
-This document is the official technical specification of the **{doc-name}** standardised
+This document is the official technical specification of the **{doc-name}** standardized
 by the **{organization}** (CNA).
 It defines, in a language-agnostic way (using a notation inspired by the Kotlin language), the interfaces,
 classes, enumerations, errors, structural relationships and behavioural requirements that any conforming
@@ -187,7 +187,7 @@ The API spans three categories of transaction managers:
 | Operations on the SAM without involving a *control SAM* -- the typical "read" workflow plus signature computation and verification.
 
 | `SecureWriteTransactionManager`
-| Synchronous *write* operations on the SAM, requiring a *control SAM* to authorise the key/lock transfers.
+| Synchronous *write* operations on the SAM, requiring a *control SAM* to authorize the key/lock transfers.
 
 | `AsyncTransactionCreatorManager` / `AsyncTransactionExecutorManager`
 | Two-step *asynchronous* write workflow: the creator prepares the command stream using a control SAM, the executor replays it on the target SAM.
@@ -243,7 +243,7 @@ that the product or the application declares, while `...Available` states that t
 the present context.
 
 An accessor names what it gives, and never carries a `get` prefix: a parameterless one is a property, and a
-parameterised one is an operation whose name states what it returns. An operation that is not an accessor
+parameterized one is an operation whose name states what it returns. An operation that is not an accessor
 names its act.
 
 An SPI type of a public API carries no `Spi` suffix: its namespace and its name already state the role. The
@@ -347,7 +347,7 @@ Each operation defined in this document is described by a table of the form:
 |===
 | Signature      | The operation's signature.
 | Since          | The version of the API in which the operation was introduced.
-| Description    | A normative description of the operation's behaviour.
+| Description    | A normative description of the operation's behavior.
 | Parameters     | A description of each input parameter.
 | Returns        | A description of the returned value, if any.
 | Pre-conditions | The conditions the caller MUST satisfy before invoking the operation, each prefixed by its nature.
@@ -399,10 +399,10 @@ not restated for each operation:
 
 Unless explicitly stated otherwise, the stateful types defined by this specification are *not* thread-safe. A
 given instance MUST be accessed from a single thread at a time; concurrent use of the same instance without
-external synchronisation results in undefined behaviour. Distinct instances MAY be used concurrently.
+external synchronization results in undefined behavior. Distinct instances MAY be used concurrently.
 
-Handing an instance or a value to another thread MUST be synchronised in its own right, whether or not what is
-handed over is stateful: without that synchronisation, the second thread may observe only part of what the
+Handing an instance or a value to another thread MUST be synchronized in its own right, whether or not what is
+handed over is stateful: without that synchronization, the second thread may observe only part of what the
 first wrote. A value a *Data* type owns is no exception: that no party modifies it does not make its bytes
 visible to a thread that did not write them.
 
@@ -413,7 +413,7 @@ under the `Mutable` exception of *Value ownership*. They MUST then be used from 
 These rules bind the caller's threads. Where this specification states that an activity of the implementation
 runs on a thread of its own -- the monitoring job of an observable reader, which the *Terminal Reader API*
 defines and which may detect a card removal while card processing runs on another thread -- the implementation
-MUST synchronise what that activity touches. It MUST likewise synchronise any link it creates between two
+MUST synchronize what that activity touches. It MUST likewise synchronize any link it creates between two
 instances where this specification states none.
 
 === References and Resources
@@ -478,9 +478,9 @@ is backward-compatible per that API's evolution policy.
 
 | SAM               | Secure Application Module -- a tamper-resistant cryptographic module used to perform Calypso operations.
 | Legacy SAM        | A SAM compliant with the original Calypso SAM specifications (SAM C1, HSM C1, S1E1, S1Dx).
-| Control SAM       | SAM used to authorise sensitive operations on a *target SAM* (e.g. key transfer).
+| Control SAM       | SAM used to authorize sensitive operations on a *target SAM* (e.g. key transfer).
 | Target SAM        | SAM on which the operations are applied.
-| System Key        | Key dedicated to the management of the SAM itself (personalisation, key management, reloading, authentication).
+| System Key        | Key dedicated to the management of the SAM itself (personalization, key management, reloading, authentication).
 | Work Key          | Key used for application-level cryptographic operations.
 | Event Counter     | Numeric counter managed by the SAM, typically used to track the usage of a work key.
 | Counter Ceiling   | Maximum value an event counter is allowed to reach before being considered exhausted.
@@ -508,7 +508,7 @@ is backward-compatible per that API's evolution policy.
 | SAM  | Secure Application Module
 | SPI  | Service Provider Interface
 | SV   | Stored Value
-| UML  | Unified Modelling Language
+| UML  | Unified Modeling Language
 |===
 
 // =============================================================================
@@ -985,7 +985,7 @@ include::uml/class-diagram.puml[Terminal Calypso Crypto Legacy SAM API class dia
 | Namespace  | `calypso.crypto.legacysam.transaction`
 | Extends    | <<type_WriteTransactionManager,`WriteTransactionManager`>>
 | Since      | 0.2
-| Purpose    | Prepares write commands using a control SAM and exports them as a serialised stream for later replay by an <<type_AsyncTransactionExecutorManager,`AsyncTransactionExecutorManager`>>. An instance is obtained via <<op_LegacySamApiFactory_createAsyncTransactionCreatorManager,`LegacySamApiFactory.createAsyncTransactionCreatorManager`>>.
+| Purpose    | Prepares write commands using a control SAM and exports them as a serialized stream for later replay by an <<type_AsyncTransactionExecutorManager,`AsyncTransactionExecutorManager`>>. An instance is obtained via <<op_LegacySamApiFactory_createAsyncTransactionCreatorManager,`LegacySamApiFactory.createAsyncTransactionCreatorManager`>>.
 | See also   | <<type_AsyncTransactionExecutorManager,`AsyncTransactionExecutorManager`>>
 |===
 
@@ -2638,9 +2638,9 @@ verification failure) and `InconsistentData` (data inconsistency).
 [cols="^.^3,^.^1,.^5", options="header"]
 |===
 | Value              | Since | Description
-| `PERSONALIZATION`  | 0.2 | Personalisation key -- deciphers and authorises the writing of parameters and system keys.
-| `KEY_MANAGEMENT`   | 0.2 | Work-file key -- deciphers and authorises the writing of work keys.
-| `RELOADING`        | 0.2 | Reloading key -- deciphers and authorises the writing of counter ceilings.
+| `PERSONALIZATION`  | 0.2 | Personalization key -- deciphers and authorizes the writing of parameters and system keys.
+| `KEY_MANAGEMENT`   | 0.2 | Work-file key -- deciphers and authorizes the writing of work keys.
+| `RELOADING`        | 0.2 | Reloading key -- deciphers and authorizes the writing of counter ceilings.
 | `AUTHENTICATION`   | 0.2 | Authentication key -- generates the signature of data read from the SAM.
 |===
 
@@ -2665,7 +2665,7 @@ restated for each error.
 
 The inconsistency falls into one of the following cases:
 
-* a *de-synchronisation of the APDU exchanges*, that is, a number of APDU responses different from the number of
+* a *de-synchronization of the APDU exchanges*, that is, a number of APDU responses different from the number of
   APDU requests;
 * an *inconsistency in the card data*, which can happen for example when the data read outside the secure session
   differs from the data read inside it.
