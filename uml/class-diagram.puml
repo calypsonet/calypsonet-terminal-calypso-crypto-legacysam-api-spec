@@ -241,7 +241,7 @@ package "transaction" as transaction {
     }
 
     ' Errors
-    exception "SamRevoked\nInconsistentData\nInvalidSignature" as errors <<error>> <<green>> {
+    exception "«<back:yellow>TerminalApi</back>»\nSamRevoked\nInconsistentData\nInvalidSignature" as errors <<error>> <<green>> {
         +val message: String
         +val cause: Any?
     }

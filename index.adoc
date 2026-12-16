@@ -2697,6 +2697,7 @@ and the *Since* of such a property is the *Since* of the error that carries it.
 | Name       | `InconsistentData`
 | Kind       | Error
 | Namespace  | `calypso.crypto.legacysam.transaction`
+| Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 0.1
 | Purpose    | Indicates the detection of inconsistent data.
 |===
@@ -2716,6 +2717,7 @@ The inconsistency falls into one of the following cases:
 | Name       | `InvalidSignature`
 | Kind       | Error
 | Namespace  | `calypso.crypto.legacysam.transaction`
+| Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 0.1
 | Purpose    | Indicates that a signature is invalid.
 |===
@@ -2728,6 +2730,7 @@ The inconsistency falls into one of the following cases:
 | Name       | `SamRevoked`
 | Kind       | Error
 | Namespace  | `calypso.crypto.legacysam.transaction`
+| Extends    | `reader.TerminalApi` (<<ref_cna_tr,CNA-TR-API>>)
 | Since      | 0.1
 | Purpose    | Indicates that the SAM is revoked.
 |===
